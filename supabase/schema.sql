@@ -53,3 +53,13 @@ alter table public.sus enable row level security;
 create policy "sus insert anyone" on public.sus for insert to anon, authenticated with check (true);
 create policy "sus read admin" on public.sus for select to authenticated using ((select public.is_admin()));
 revoke update, delete on public.sus from anon, authenticated;
+
+-- 2026-12-18: 치료사용으로 전환 — 저장본(subs)과 프로필은 본인만 읽고 쓸 수 있음 (관리자 열람 제거)
+drop policy if exists "subs read own or admin" on public.subs;
+drop policy if exists "subs update own or admin" on public.subs;
+drop policy if exists "subs delete own or admin" on public.subs;
+create policy "subs read own" on public.subs for select to authenticated using (user_id = (select auth.uid()));
+create policy "subs update own" on public.subs for update to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+create policy "subs delete own" on public.subs for delete to authenticated using (user_id = (select auth.uid()));
+drop policy if exists "profiles read own or admin" on public.profiles;
+create policy "profiles read own" on public.profiles for select to authenticated using (id = (select auth.uid()));

@@ -1,17 +1,14 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script>(function(){
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script>window.__web=1;(function(){
 if(window.claude)return;
 var SB_URL='https://nlnyfyybyatoevtzippv.supabase.co',SB_KEY='sb_publishable_fVdbQ3AQt52sk6ZwHwujtA_My9h9qJ9',APP='neck';
 var sb=null;try{sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){}
 var ready=sb?sb.auth.getSession().then(function(r){return r.data.session}).catch(function(){return null}):Promise.resolve(null);
 function err(e){return{code:e&&(e.code==='42501'||/row-level security/i.test(e.message||''))?'permission_denied':'error',message:e&&e.message}}
 var now=function(){return new Date().toISOString()};
-var db={doc:function(path){var uid=path.split('/')[1];return{
- set:async function(obj){var r=await sb.from('subs').upsert({app:APP,user_id:uid,data:obj,updated_at:now()});if(r.error)throw err(r.error)},
- update:async function(patch){var g=await sb.from('subs').select('data').eq('app',APP).eq('user_id',uid).single();if(g.error)throw err(g.error);var d=Object.assign({},g.data.data,patch);var r=await sb.from('subs').update({data:d,updated_at:now()}).eq('app',APP).eq('user_id',uid);if(r.error)throw err(r.error)}}},
- collection:function(){return{get:async function(){var r=await sb.from('subs').select('user_id,data').eq('app',APP);if(r.error)throw err(r.error);return{docs:r.data.map(function(x){return{id:x.user_id,data:function(){return x.data}}})}}}}};
-var user={id:async function(){var s=await ready;return s&&s.user?s.user.id:null},
- canEdit:async function(){var s=await ready;if(!s)return false;var r=await sb.rpc('is_admin');return!!r.data},
- profiles:async function(ids){var o={};if(!ids.length)return o;var r=await sb.from('profiles').select('id,display_name').in('id',ids);(r.data||[]).forEach(function(x){o[x.id]={name:x.display_name||''}});return o}};
+var db={doc:function(path){var uid=path.split('/')[2];return{
+ get:async function(){var r=await sb.from('subs').select('data').eq('app',APP).eq('user_id',uid).maybeSingle();if(r.error)throw err(r.error);return{exists:!!r.data,data:function(){return r.data?r.data.data:undefined}}},
+ set:async function(obj){var r=await sb.from('subs').upsert({app:APP,user_id:uid,data:obj,updated_at:now()});if(r.error)throw err(r.error)}}}};
+var user={id:async function(){var s=await ready;return s&&s.user?s.user.id:null}};
 var downloads={save:async function(q){var b=new Blob([q.data],{type:'text/html;charset=utf-8'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=q.filename;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);return{status:'saved'}}};
 window.claude={use:async function(n){if(n==='downloads')return downloads;if(!sb)return null;if(n==='db')return db;if(n==='user')return user;return null}};
 // auth UI
@@ -19,21 +16,21 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 var css='#authBtn{position:fixed;right:14px;bottom:14px;z-index:9000;font:600 14px system-ui,sans-serif;padding:10px 16px;border-radius:999px;border:0;background:#27417f;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.2);cursor:pointer}#authBox{position:fixed;inset:0;z-index:9001;background:rgba(10,16,40,.5);display:flex;align-items:center;justify-content:center;padding:16px}#authBox .ab{background:#fff;color:#1b2440;border-radius:16px;padding:20px;width:min(380px,100%);font:15px system-ui,sans-serif}#authBox h3{margin:0 0 10px}#authBox label{display:block;font-size:13px;margin-top:8px}#authBox input{width:100%;box-sizing:border-box;font:inherit;padding:9px 10px;border:1px solid #c9d2ea;border-radius:9px;margin-top:3px}#authBox .row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}#authBox button{font:inherit;padding:9px 14px;border-radius:9px;border:1px solid #27417f;background:#27417f;color:#fff;cursor:pointer}#authBox button.g{background:#fff;color:#27417f}#authBox .msg{font-size:13px;color:#b0451f;margin-top:8px;min-height:1em}#authBox .tabs{display:flex;gap:6px;margin-bottom:6px}#authBox .tabs button{flex:1}#authBox p.s{font-size:12px;color:#5b6685;margin:8px 0 0}@media print{#authBtn,#authBox{display:none!important}}';
 function mount(){if(!sb)return;var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
  var b=document.createElement('button');b.id='authBtn';b.type='button';b.textContent='로그인';document.body.appendChild(b);
- ready.then(async function(s){if(s){var nm=(s.user.user_metadata&&s.user.user_metadata.name)||'';b.textContent=(nm||s.user.email)+' · 로그아웃';try{await sb.from('profiles').upsert({id:s.user.id,display_name:nm||s.user.email})}catch(e){}}});
+ ready.then(async function(s){if(s){var nm=(s.user.user_metadata&&s.user.user_metadata.name)||'';b.textContent=(nm||s.user.email)+' · 로그아웃';}});
  b.onclick=async function(){var s=await ready;if(s){await sb.auth.signOut();location.reload();return}open('in')}}
 function open(mode){var x=document.getElementById('authBox');if(x)x.remove();x=document.createElement('div');x.id='authBox';
- x.innerHTML='<div class="ab" role="dialog" aria-label="로그인"><div class="tabs"><button type="button" data-m="in" class="'+(mode==='in'?'':'g')+'">로그인</button><button type="button" data-m="up" class="'+(mode==='up'?'':'g')+'">처음이면 가입</button></div>'+(mode==='up'?'<label>이름 (학번과 함께, 교수님 대시보드에 보여요)<input id="auName" maxlength="40" placeholder="예: 20261234 김학생"></label>':'')+'<label>이메일<input id="auEmail" type="email" autocomplete="email"></label><label>비밀번호 (6자 이상)<input id="auPw" type="password" autocomplete="'+(mode==='up'?'new-password':'current-password')+'"></label><div class="msg" id="auMsg"></div><div class="row"><button type="button" id="auGo">'+(mode==='up'?'가입하기':'로그인')+'</button><button type="button" class="g" id="auX">닫기</button></div><p class="s">로그인하면 결과 단계에서 기록을 제출할 수 있어요. 기록은 학생 본인과 교수님만 볼 수 있어요.</p></div>';
+ x.innerHTML='<div class="ab" role="dialog" aria-label="로그인"><div class="tabs"><button type="button" data-m="in" class="'+(mode==='in'?'':'g')+'">로그인</button><button type="button" data-m="up" class="'+(mode==='up'?'':'g')+'">처음이면 가입</button></div>'+(mode==='up'?'<label>이름 (선택, 로그인 버튼에만 보여요)<input id="auName" maxlength="40" placeholder="예: 김치료"></label>':'')+'<label>이메일<input id="auEmail" type="email" autocomplete="email"></label><label>비밀번호 (6자 이상)<input id="auPw" type="password" autocomplete="'+(mode==='up'?'new-password':'current-password')+'"></label><div class="msg" id="auMsg"></div><div class="row"><button type="button" id="auGo">'+(mode==='up'?'가입하기':'로그인')+'</button><button type="button" class="g" id="auX">닫기</button></div><p class="s">로그인하면 환자 목록을 내 계정에 저장하고 다른 기기에서 불러올 수 있어요. 저장한 기록은 치료사 본인만 볼 수 있어요. 환자 이름 대신 고유번호만 쓰세요.</p></div>';
  document.body.appendChild(x);
  x.querySelectorAll('.tabs button').forEach(function(t){t.onclick=function(){open(t.dataset.m)}});
  x.querySelector('#auX').onclick=function(){x.remove()};
  x.querySelector('#auGo').onclick=async function(){var m=x.querySelector('#auMsg'),e=x.querySelector('#auEmail').value.trim(),p=x.querySelector('#auPw').value;if(!e||p.length<6){m.textContent='이메일과 6자 이상 비밀번호를 넣어 주세요.';return}m.textContent='잠시만요…';
-  if(mode==='up'){var n=(x.querySelector('#auName').value||'').trim();if(!n){m.textContent='이름(학번)을 넣어 주세요.';return}var r=await sb.auth.signUp({email:e,password:p,options:{data:{name:n},emailRedirectTo:location.origin+location.pathname}});if(r.error){m.textContent='가입하지 못했어요: '+r.error.message;return}if(r.data.session){location.reload();return}m.style.color='#2f7d6d';m.textContent='확인 메일을 보냈어요. 메일의 링크를 누른 뒤 로그인하세요.'}
+  if(mode==='up'){var n=(x.querySelector('#auName').value||'').trim();var r=await sb.auth.signUp({email:e,password:p,options:{data:{name:n},emailRedirectTo:location.origin+location.pathname}});if(r.error){m.textContent='가입하지 못했어요: '+r.error.message;return}if(r.data.session){location.reload();return}m.style.color='#2f7d6d';m.textContent='확인 메일을 보냈어요. 메일의 링크를 누른 뒤 로그인하세요.'}
   else{var r2=await sb.auth.signInWithPassword({email:e,password:p});if(r2.error){m.textContent='로그인하지 못했어요. 이메일·비밀번호를 확인하거나, 가입 확인 메일의 링크를 먼저 누르세요.';return}location.reload()}}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
 })();
 </script></head><body>
 <title>목 환자관리 기록</title>
-<meta name="claude:search" content="물리치료 교육용 목 환자관리 기록 도구. 검진, 평가, 진단, 예후·치료계획, 중재, 결과를 단계별로 기록하고 SOAP 노트로 옮겨 봅니다. 목동맥·척수병증 레드 플래그, Wainner 묶음 등 특수검사 우도비, 목 통증 CPG 2017 분류, NDI·PSFS 설문, MDC·MCID 판정, 그림·음성 가정운동을 담았어요.">
+<meta name="claude:search" content="물리치료사용 목 환자관리 기록 도구. 검진, 평가, 진단, 예후·치료계획, 중재, 결과를 단계별로 기록하고 SOAP 노트로 옮겨 봅니다. 목동맥·척수병증 레드 플래그, Wainner 묶음 등 특수검사 우도비, 목 통증 CPG 2017 분류, NDI·PSFS 설문, MDC·MCID 판정, 그림·음성 가정운동을 담았어요.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -209,6 +206,7 @@ svg.chart text{paint-order:stroke;stroke:var(--bg);stroke-width:3px}
 #printArea{display:none}
 @media print{body>*:not(#printArea){display:none!important}#printArea{display:block}#printArea .psheet{border:0;padding:0}@page{size:A4;margin:12mm}}
 .abnpick{display:block;width:100%;margin-top:4px;font:inherit;font-size:12.5px;padding:4px 6px;border-radius:8px;border:1px dashed var(--line,#c9d2ea);background:transparent;color:var(--mute,#5b6685)}td.nv{color:var(--mute,#5b6685);line-height:1.35}
+.why>summary{cursor:pointer}body.quick .lead,body.quick .flow,body.quick .why{display:none!important}#printArea .soapdoc button,#printArea .soapdoc .src{display:none!important}@media print{#printArea .soapdoc{font-size:12px}}
 .hepgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));margin-top:6px}
 .hepc{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg)}.hepc.on{outline:3px solid var(--blue);outline-offset:-1px}
 .hpic{background:var(--panel);aspect-ratio:200/130}.hpic svg{width:100%;height:100%;display:block}
@@ -249,8 +247,8 @@ svg.chart text{paint-order:stroke;stroke:var(--bg);stroke-width:3px}
 </style>
 
 <header class="band"><div class="wrap">
-  <div class="hrow"><div><h1>목 환자관리 기록</h1><p class="sub">APTA 환자관리 모델 · 검진에서 결과까지 · 가상 사례가 채워진 상태로 시작해요</p></div>
-  <div class="mode" id="mode"><button data-m="1">1학년 · 해설 먼저</button><button data-m="3">3학년 · 먼저 쓰고 비교</button></div></div>
+  <div class="hrow"><div><h1>목 환자관리 기록</h1><p class="sub">물리치료사용 · APTA 환자관리 모델 · 검진에서 결과·SOAP·가정운동까지</p></div>
+  <div class="mode" id="mode"><button data-m="1">전체 기록</button><button data-m="3">빠른 기록</button></div></div>
   <nav class="steps" id="steps" aria-label="단계"></nav>
 </div></header>
 
@@ -258,7 +256,7 @@ svg.chart text{paint-order:stroke;stroke:var(--bg);stroke-width:3px}
   <section class="card" id="step"></section>
   <aside class="rail" id="rail"></aside>
 </div>
-<p class="note">교수님 버전 초안이에요. 근거 수치는 화면마다 출처를 적었어요(특수검사: Wainner 2003·Hall 2008, CPG: JOSPT 2017 목 통증, 측정: Young 2009·2018·Cleland 2008). 여러 검사의 우도비를 곱하는 계산은 검사들이 서로 독립이라고 가정한 근사치예요. 작성 중인 기록은 이 브라우저에 저장되고, 결과 단계에서 제출하면 교수님 대시보드로 가요. 교수님은 제출한 학생의 이름과 내용을 볼 수 있어요.</p>
+<p class="note">물리치료사가 진료 중에 쓰는 환자관리 기록 앱이에요. 환자 기록은 이 기기(브라우저)에 저장되고, 로그인하면 "내 계정에 저장"으로 계정에 보관해 다른 기기에서 불러올 수 있어요. 계정에 저장한 기록은 치료사 본인만 볼 수 있어요. 환자 이름 대신 병원 등록번호 같은 고유번호만 쓰세요. 근거 수치는 화면마다 출처를 적었고, 여러 검사의 우도비를 곱하는 사후확률은 검사들이 서로 독립이라고 가정한 근사치예요. 앱의 판정과 자동 초안은 참고용이며 최종 판단은 치료사가 해요.</p>
 </div></main>
 <div id="printArea"></div>
 
@@ -423,11 +421,11 @@ document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.
 let CASES=[];try{CASES=JSON.parse(localStorage.getItem('nk-pm-cases')||'[]')}catch(e){}
 const CAP={sample:null,db:null,user:null,uid:null,admin:false};
 let S;try{S=JSON.parse(localStorage.getItem('nk-pm')||'null')}catch(e){}
-if(!S||!S.h)S=JSON.parse(JSON.stringify(SAMPLE));
+if(!S||!S.h)S=blankCase();
 for(const k of Object.keys(SAMPLE))if(S[k]===undefined)S[k]=JSON.parse(JSON.stringify(SAMPLE[k]));
 if(/[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(S.h?.name||''))S.h.name=/가상/.test(S.h.name)?SAMPLE.h.name:'';if(S.hep&&'name' in S.hep){delete S.hep.name}
 function pidWarn(t){const l=t.closest('label');if(!l)return;let w=l.querySelector('.pidw');if(!w){w=document.createElement('span');w.className='pidw small';w.style.cssText='display:block;color:var(--no,#c2410c)';l.appendChild(w)}w.textContent='환자 이름은 쓸 수 없어요. 영문·숫자 고유번호만 입력하세요 (예: P-0123).';clearTimeout(w._t);w._t=setTimeout(()=>w.remove(),4000)}
-const save=()=>{try{localStorage.setItem('nk-pm',JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem('nk-pm',JSON.stringify(S))}catch(e){};if(document.activeElement?.dataset?.p!=='h.name')ptPut()};
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const $=s=>document.querySelector(s);
 /* reasoning */
@@ -457,9 +455,7 @@ const inp=(path,label,cls='')=>{const v=path.split('.').reduce((o,k)=>o?.[k],S);
 const ta=(path,label,cls='wide')=>{const v=path.split('.').reduce((o,k)=>o?.[k],S);return`<label class="f ${cls}">${label}<textarea data-p="${path}">${esc(v)}</textarea></label>`};
 const WHY11='APTA 환자관리 모델은 생각하는 순서이고, SOAP 노트는 병원에서 기록하는 형식이에요. 병력은 S, 체계적 고찰과 검사·측정은 O, 평가·진단·예후는 A, 치료계획·중재·교육은 P로 옮겨 써요. 같은 내용을 두 번 쓰지 않고, 앞 단계에서 쓴 기록이 그대로 SOAP가 돼요.';
 const WHY10='체계적 고찰은 목 밖의 다른 계통에 문제가 없는지 빠르게 훑는 단계예요. 심혈관, 호흡, 신경 같은 계통의 이상은 레드 플래그나 의뢰 판단으로 이어지고, 정신·인지 상태는 교육 방법을 정하는 데 써요.';
-const why=i=>{const a=(S.ans||{})[i]||'';const W=i===10?WHY10:i===11?WHY11:WHY[i];
- if(S.mode==='1')return`<div class="why"><b style="color:var(--navy)">추론 해설</b><p>${W}</p><label class="f" style="margin-top:8px">해설을 읽고 내 말로 다시 쓰기<textarea data-p="ans.${i}">${esc(a)}</textarea></label><p class="small">1학년 모드: 해설을 먼저 보고 확인한 뒤 다시 써요.</p></div>`;
- const open=a.trim().length>=10;return`<div class="why"><label class="f">내 판단을 먼저 써 보세요 (10자 이상)<textarea data-p="ans.${i}" data-redraw="1">${esc(a)}</textarea></label>${open?`<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px"><div><b class="small">내 판단</b><p>${esc(a)}</p></div><div><b class="small">해설</b><p>${W}</p></div></div>`:`<p class="small">3학년 모드: 먼저 쓰면 해설이 열려요. 쓴 뒤 칸 밖을 누르세요.</p>`}</div>`};
+const why=i=>{const W=i===10?WHY10:i===11?WHY11:WHY[i];if(S.mode==='3')return'';return`<details class="why"><summary><b style="color:var(--navy)">임상 추론 근거 보기</b></summary><p>${W}</p></details>`};
 const NORMSEC={posture:['좌우 대칭, 정상 정렬',['경미한 비대칭','뚜렷한 비대칭','부기·변형 있음','근육 위축 있음']],
 length:['정상 길이 (끝범위 당김·증상 없음)',['약간 짧음','뚜렷하게 짧음','당김과 함께 증상 재현']],
 joint:['정상 관절놀이, 통증 없음',['저가동 (통증 없음)','저가동 + 통증','과가동','익숙한 통증 재현']],
@@ -557,7 +553,7 @@ const aiBtn=k=>CAP.sample?`<button class="btn ghost" type="button" data-ai="${k}
 async function aiDraft(k,btn){if(!CAP.sample)return;btn.disabled=true;const old=btn.textContent;btn.textContent='AI가 쓰는 중…';
  const F=findings().filter(f=>!S.fxOff?.[f.k]).map(f=>`- [${f.src}] ${f.t}`).join('\n');
  const task={prog:'예후를 써. 필드: best(예상 최고 기능 수준), bestWhy, time(소요 기간), timeWhy, good(긍정 요인), bad(부정 요인).',ptdx:'물리치료진단을 써. 필드: v (질환명이 아닌 움직임·기능 문제로 한두 문장).',probs:'문제목록을 써. 필드: v (번호. 문제 — 근거 — ICF 코드, 줄바꿈으로 구분).',icf:'ICF 6가지 구성요소를 써. 필드: hc, bs, act, par, env, per.'}[k];
- try{const r=await CAP.sample.json(`너는 물리치료 교수야. 아래 목 환자 자료만 근거로 ${task} 자료에 없는 내용은 지어내지 말고, 모르면 "추가 평가 필요"라고 써. 한국어로. 그리고 basis 필드에 판단 근거를 배열로 써. 각 항목은 "결론 ← 근거가 된 자료(출처)" 형식. 문헌을 쓸 때는 실제로 확실한 것만 저자·연도로.
+ try{const r=await CAP.sample.json(`너는 숙련된 임상 물리치료사야. 아래 목 환자 자료만 근거로 ${task} 자료에 없는 내용은 지어내지 말고, 모르면 "추가 평가 필요"라고 써. 한국어로. 그리고 basis 필드에 판단 근거를 배열로 써. 각 항목은 "결론 ← 근거가 된 자료(출처)" 형식. 문헌을 쓸 때는 실제로 확실한 것만 저자·연도로.
 JSON 하나로만 답해.
 환자: ${S.h.age}세 ${S.h.sex}, ${S.h.job}, ${S.h.side} 목, 발생 ${S.h.onset}, 주호소 ${S.h.cc}
 작업 가설: ${HY.find(h=>h.id===dxId()).n} (사후확률 ${post()[dxId()]}%)
@@ -670,16 +666,61 @@ document.addEventListener('click',e=>{const t=e.target.closest?.('#hepPrint,#hep
  const pa=document.getElementById('printArea');pa.innerHTML=hepSheet();try{window.print();$('#hepMsg').textContent='인쇄 창이 열리지 않았다면 "인쇄용 파일 저장"을 써 주세요.'}catch(err){$('#hepMsg').textContent='인쇄 창을 열 수 없어요. "인쇄용 파일 저장"을 써 주세요.'}});
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.abn||!t.value)return;const ks=t.dataset.abn.split('.');let o=S;ks.forEach(k=>{o[k]=o[k]||{};o=o[k]});o.r='a';const v=String(o.v||'').trim();o.v=v&&!v.includes(t.value)?v+', '+t.value:(v||t.value);save();render(true)});
 (()=>{if(document.getElementById('mmtList'))return;const d=document.createElement('datalist');d.id='mmtList';d.innerHTML=['5','4+','4','4-','3+','3','3-','2','1','0'].map(x=>`<option value="${x}">`).join('');document.body.appendChild(d)})();
+/* ---------- clinic: patients, SOAP print, SUS ---------- */
+const APPK='neck',SKEY='nk-pm',PKEY=SKEY+'-pts',UKEY=SKEY+'-sus';
+const SUSQ=["이 앱을 자주 사용하고 싶다.", "이 앱은 불필요하게 복잡하다.", "이 앱은 사용하기 쉽다.", "이 앱을 쓰려면 기술적인 도움이 필요할 것 같다.", "이 앱의 여러 기능이 잘 통합되어 있다.", "이 앱에는 앞뒤가 맞지 않는 부분이 너무 많다.", "대부분의 치료사는 이 앱을 빨리 익힐 것 같다.", "이 앱은 사용하기 번거롭다.", "이 앱을 사용할 때 자신감이 있었다.", "이 앱을 쓰기 전에 배워야 할 것이 많았다."];
+function blankOf(v){if(Array.isArray(v))return[];if(v&&typeof v==='object'){const o={};for(const k in v)o[k]=blankOf(v[k]);return o}if(typeof v==='number')return null;if(typeof v==='boolean')return false;return''}
+function blankCase(){const b=blankOf(SAMPLE);b.step=0;b.mode=(S&&S.mode)||'1';b.pre={};HY.forEach(h=>b.pre[h.id]=Math.round(100/HY.length));['rf','tr','exam','sys','ans','rub','recs','reev','edu','pref','safe','hep','ddx','basis','basisSrc','open'].forEach(k=>b[k]={});b.chat=[];b.ex=[];b.sess=[];b.evs=[];b.ints=[];b.dxState='초안';b.exp='중간';return b}
+const clone=o=>JSON.parse(JSON.stringify(o));
+function ptAll(){try{return JSON.parse(localStorage.getItem(PKEY)||'{}')||{}}catch(e){return{}}}
+function ptSave(P){try{localStorage.setItem(PKEY,JSON.stringify(P))}catch(e){}}
+function ptPut(){const id=String(S.h?.name||'').trim();if(!id)return;const P=ptAll();if(S._pid&&S._pid!==id&&P[S._pid])delete P[S._pid];S._pid=id;P[id]={S:clone(S),at:Date.now(),ex:!!S._ex};ptSave(P)}
+function ptCard(){const P=ptAll(),ids=Object.keys(P).sort((a,b)=>P[b].at-P[a].at);return`<div class="rcard"><h4>환자 목록 <span class="small">(${ids.length}명 · 이 기기)</span></h4><div class="small" style="margin-bottom:6px">지금 기록: <b>${esc(S.h?.name)||'고유번호 없음'}</b></div>${ids.length?`<select id="ptSel" style="width:100%;font:inherit;padding:6px;border-radius:8px">${S.h?.name&&P[S.h.name]?'':'<option value="">— 환자 고르기 —</option>'}${ids.map(id=>`<option value="${esc(id)}" ${id===S.h?.name?'selected':''}>${esc(id)} · ${new Date(P[id].at).toLocaleDateString('ko-KR')}${P[id].ex?' (예시)':''}</option>`).join('')}</select>`:'<p class="small" style="margin:0">아직 저장된 환자가 없어요. 병력 단계에 환자 고유번호를 쓰면 목록에 저장돼요.</p>'}<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px"><button type="button" class="btn ghost" id="ptNew">새 환자</button><button type="button" class="btn ghost" id="ptEx">예시 사례</button><button type="button" class="btn ghost" id="ptBak">백업 저장</button><label class="btn ghost" style="text-align:center;cursor:pointer;font-size:13.333px;justify-content:center">백업 불러오기<input type="file" id="ptImp" accept=".json,application/json" hidden></label><button type="button" class="btn ghost" id="ptDel" style="grid-column:1/-1">이 환자 기록 삭제</button><button type="button" class="btn ghost" id="cloudSave">☁ 내 계정에 저장</button><button type="button" class="btn ghost" id="cloudLoad">☁ 내 계정에서 불러오기</button></div><p class="small" id="ptMsg" style="margin:6px 0 0"></p></div>`}
+function ptOpen(next){S=next;save();render()}
+function ptMsg(t){const m=$('#ptMsg');if(m)m.textContent=t}
+async function ptBackup(){const P=ptAll();ptPut();const d=await claude.use('downloads');const day=new Date().toISOString().slice(0,10);const data=JSON.stringify({app:APPK,at:new Date().toISOString(),patients:ptAll()},null,1);try{await d.save({filename:`${document.title} 백업 ${day}.json`,data,type:'application/json'});ptMsg('백업 파일을 저장했어요. 환자 자료가 들어 있으니 안전한 곳에 보관하세요.')}catch(e){ptMsg('백업을 저장하지 못했어요.')}}
+document.addEventListener('click',e=>{const t=e.target.closest?.('#ptNew,#ptEx,#ptBak,#ptDel,#soapPrint,#soapSave,#susGo');if(!t)return;
+ if(t.id==='ptNew'){ptPut();ptOpen(blankCase());return}
+ if(t.id==='ptEx'){ptPut();const x=clone(SAMPLE);x._ex=true;x.mode=S.mode;ptOpen(x);return}
+ if(t.id==='ptBak'){ptBackup();return}
+ if(t.id==='ptDel'){if(!t.dataset.armed){t.dataset.armed='1';t.textContent='한 번 더 누르면 영구 삭제돼요';setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent='이 환자 기록 삭제'}},4000);return}const P=ptAll();delete P[S._pid||S.h?.name];ptSave(P);ptOpen(blankCase());return}
+ if(t.id==='soapPrint'){const pa=document.getElementById('printArea');pa.innerHTML=soapDoc();try{window.print()}catch(err){}return}
+ if(t.id==='soapSave'){soapFile();return}
+ if(t.id==='susGo'){susSend();return}
+});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.id==='ptSel'&&t.value){ptPut();const P=ptAll();if(P[t.value])ptOpen(clone(P[t.value].S));return}
+ if(t.id==='ptImp'&&t.files&&t.files[0]){const f=t.files[0];f.text().then(x=>{let o;try{o=JSON.parse(x)}catch(err){ptMsg('백업 파일을 읽지 못했어요.');return}if(!o||o.app!==APPK||!o.patients){ptMsg('이 앱의 백업 파일이 아니에요.');return}const P=ptAll();let n=0;Object.entries(o.patients).forEach(([id,v])=>{if(v&&v.S&&(!P[id]||P[id].at<v.at)){P[id]=v;n++}});ptSave(P);render();ptMsg(`${n}명의 기록을 불러왔어요.`)});return}
+ if(t.dataset&&t.dataset.p==='h.name')ptPut();
+ if(t.dataset&&t.dataset.sus){susSet(t.dataset.sus,t.value);return}
+});
+function soapDoc(){const n=(S.sess||[]).length;return`<div class="soapdoc"><h1 style="font-size:22px;margin:0 0 4px">물리치료 기록지 (SOAP)</h1><p style="margin:0 0 12px">${esc(document.title)} · 환자번호 ${esc(S.h?.name||'-')} · 출력일 ${new Date().toLocaleDateString('ko-KR')}</p><h2 style="font-size:17px">초기 평가</h2>${soapView(soapInit(),'init')}${(S.sess||[]).map((r,j)=>`<h2 style="font-size:17px">${j+1}회기 ${esc(r.d||'')}</h2>${soapView(soapSess(j),'sess')}`).join('')}<h2 style="font-size:17px">재평가·종결</h2>${soapView(soapEnd(),'end')}<p style="font-size:12px;margin-top:12px">작성 치료사: ${esc(S.sign?.name||'')} &nbsp; 서명: ______________</p></div>`}
+async function soapFile(){const css=[...document.querySelectorAll('style')].map(x=>x.textContent).join('\n');const html=`<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SOAP 기록지</title><style>${css}body{background:#fff;padding:16px}.pbar{text-align:right}.soapdoc button{display:none}@media print{.pbar{display:none}}</style></head><body><div class="pbar"><button onclick="print()">🖨 인쇄하기</button></div>${soapDoc()}</body></html>`;try{const d=await claude.use('downloads');await d.save({filename:`SOAP 기록지 ${new Date().toISOString().slice(0,10)}.html`,data:html});const m=$('#soapMsg');if(m)m.textContent='저장했어요. 파일을 열고 인쇄하기를 누르세요.'}catch(e){const m=$('#soapMsg');if(m)m.textContent='파일을 저장하지 못했어요.'}}
+function susGet(){try{return JSON.parse(localStorage.getItem(UKEY)||'{}')||{}}catch(e){return{}}}
+function susSet(k,v){const U=susGet();U[k]=v;try{localStorage.setItem(UKEY,JSON.stringify(U))}catch(e){};if(/^q\d$/.test(k)){const sc=susScore(U);const el=$('#susScore');if(el)el.textContent=sc==null?'10문항을 모두 고르면 점수가 나와요':`SUS 점수 ${sc}점 / 100`}}
+function susScore(U){const v=SUSQ.map((_,i)=>+U['q'+i]);if(v.some(x=>!(x>=1)))return null;return v.reduce((s,x,i)=>s+(i%2===0?x-1:5-x),0)*2.5}
+function susTab(){const U=susGet(),sc=susScore(U),L=['전혀 그렇지 않다','그렇지 않다','보통이다','그렇다','매우 그렇다'];const sel=(k,opts)=>`<select data-sus="${k}" style="font:inherit;padding:6px;border-radius:8px"><option value="">고르기</option>${opts.map(o=>`<option ${U[k]===o?'selected':''}>${o}</option>`).join('')}</select>`;
+ return`<h2>사용성 평가 (실증 설문)</h2><p class="lead">이 앱을 실제 진료에서 써 본 뒤 답해 주세요. 응답은 연구자에게 익명으로 전송되고, 환자 정보는 보내지 않아요. 약 3분 걸려요.</p>
+ <div class="fields three"><label class="f">참여자 코드 (연구자가 알려 준 코드, 없으면 비워 두기)<input type="text" data-sus="code" maxlength="40" value="${esc(U.code||'')}"></label><label class="f">임상 경력 (년)<input type="number" min="0" max="60" data-sus="years" value="${esc(U.years||'')}"></label><label class="f">근무 기관<br>${sel('setting',['대학병원','종합병원','병원','의원','요양병원','기타'])}</label><label class="f">이 앱으로 기록한 환자 수<input type="number" min="0" max="10000" data-sus="npts" value="${esc(U.npts||'')}"></label></div>
+ <h3>시스템 사용성 척도 (SUS)</h3><div class="qlist">${SUSQ.map((q,i)=>`<div class="qi"><span>${i+1}. ${q}</span><select data-sus="q${i}" style="font:inherit;padding:6px;border-radius:8px"><option value="">고르기</option>${L.map((l,v)=>`<option value="${v+1}" ${+U['q'+i]===v+1?'selected':''}>${v+1} ${l}</option>`).join('')}</select></div>`).join('')}</div>
+ <p class="small" id="susScore">${sc==null?'10문항을 모두 고르면 점수가 나와요':`SUS 점수 ${sc}점 / 100`}</p><p class="small">SUS 68점 이상이면 평균보다 사용하기 쉬운 편으로 봐요.</p>
+ <h3>임상 유용성</h3><label class="f">이 앱은 실제 진료 기록에 도움이 된다<br><select data-sus="useful" style="font:inherit;padding:6px;border-radius:8px"><option value="">고르기</option>${L.map((l,v)=>`<option value="${v+1}" ${+U.useful===v+1?'selected':''}>${v+1} ${l}</option>`).join('')}</select></label>
+ <div class="fields" style="margin-top:10px"><label class="f">좋았던 점<textarea data-sus="good" maxlength="2000">${esc(U.good||'')}</textarea></label><label class="f">고쳐야 할 점·추가했으면 하는 기능<textarea data-sus="improve" maxlength="2000">${esc(U.improve||'')}</textarea></label></div>
+ <div class="verdict" style="--c:var(--navy);margin-top:12px"><b>연구자에게 보내기</b><br><span class="small" id="susMsg">${U.sentAt?`${new Date(U.sentAt).toLocaleString('ko-KR')}에 보냈어요. 다시 보내면 새 응답으로 하나 더 저장돼요.`:'응답은 이 앱 이름과 함께 저장돼요.'}</span><div style="margin-top:8px"><button type="button" class="btn" id="susGo">보내기</button></div></div>`}
+async function susSend(){const U=susGet(),sc=susScore(U),m=$('#susMsg'),b=$('#susGo');if(sc==null){m.textContent='SUS 10문항을 모두 골라 주세요.';return}if(!window.susSubmit){m.textContent='이 화면에서는 보낼 수 없어요.';return}b.disabled=true;m.textContent='보내는 중…';
+ const num=x=>x===''||x==null||isNaN(+x)?null:+x;
+ try{await window.susSubmit({app:APPK,code:(U.code||'').slice(0,40)||null,years:num(U.years),setting:U.setting||null,n_pts:num(U.npts)==null?null:Math.round(num(U.npts)),items:SUSQ.map((_,i)=>+U['q'+i]),score:sc,useful:num(U.useful),good:(U.good||'').slice(0,2000)||null,improve:(U.improve||'').slice(0,2000)||null});U.sentAt=Date.now();try{localStorage.setItem(UKEY,JSON.stringify(U))}catch(e){}m.textContent='보냈어요. 참여해 주셔서 감사합니다.'}catch(e){m.textContent='보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'}b.disabled=false}
+
+async function cloudSave(){const m=t=>ptMsg(t);if(!CAP.db||!CAP.uid){m(window.__web?'오른쪽 아래 "로그인"으로 로그인하면 내 계정에 저장할 수 있어요.':'로그인한 상태에서만 내 계정에 저장할 수 있어요.');return}ptPut();m('저장하는 중…');try{await CAP.db.doc(`data/users/${CAP.uid}/cases`).set({app:APPK,at:Date.now(),patients:ptAll()});m(`내 계정에 저장했어요 (${new Date().toLocaleTimeString('ko-KR')}). 치료사 본인만 볼 수 있어요.`)}catch(e){m('저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.')}}
+async function cloudLoad(){const m=t=>ptMsg(t);if(!CAP.db||!CAP.uid){m(window.__web?'오른쪽 아래 "로그인"으로 로그인하면 불러올 수 있어요.':'로그인한 상태에서만 불러올 수 있어요.');return}m('불러오는 중…');try{const g=await CAP.db.doc(`data/users/${CAP.uid}/cases`).get();const o=g.exists?g.data():null;if(!o||!o.patients){m('내 계정에 저장된 기록이 없어요.');return}ptPut();const P=ptAll();let n=0;Object.entries(o.patients).forEach(([id,v])=>{if(v&&v.S&&(!P[id]||P[id].at<v.at)){P[id]=v;n++}});ptSave(P);render();ptMsg(n?`내 계정에서 ${n}명의 기록을 불러왔어요.`:'이 기기의 기록이 이미 최신이에요.')}catch(e){m('불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.')}}
+document.addEventListener('click',e=>{const t=e.target.closest?.('#cloudSave,#cloudLoad');if(!t)return;if(t.id==='cloudSave')cloudSave();else cloudLoad()});
 function stepHTML(i){
   const p=post();
   switch(i){
   case 0:return`<h2>검진 · 병력 청취</h2><p class="lead">환자 정보와 주호소를 쓰고, 병력을 바탕으로 네 가지 진단의 사전확률을 정해요.</p>
    <div class="fields three">${inp('h.name','환자 고유번호 (이름은 쓰지 않아요)')}${inp('h.age','나이')}${inp('h.sex','성별')}${inp('h.job','직업')}${inp('h.side','아픈 쪽')}${inp('h.onset','발생')}</div>
    <div class="fields" style="margin-top:10px">${ta('h.cc','주호소')}${inp('h.agg','악화 요인')}${inp('h.ease','완화 요인')}${inp('h.night','밤 통증')}</div>
-   <div class="chat"><div class="chat-h"><b>AI 가상 환자와 병력 청취 연습</b><span class="small" id="vpState">${CAP.sample?'질문을 입력하세요. 환자가 답해요.':'AI 가상 환자는 Claude 버전에서만 쓸 수 있어요'}</span></div>
-    <div class="chat-log" id="vpLog">${(S.chat||[]).map(m=>`<div class="msg ${m.role==='user'?'me':'pt'}">${esc(m.content)}</div>`).join('')||'<p class="small">예: "어디가 아프세요?", "밤에도 아프세요?", "0에서 10 중 통증이 몇 점인가요?"</p>'}</div>
-    <div class="chat-in"><input type="text" id="vpIn" placeholder="환자에게 물어볼 말" ${CAP.sample?'':'disabled'}><button class="btn" id="vpGo" ${CAP.sample?'':'disabled'}>묻기</button></div>
-    <div class="chat-in"><button class="btn ghost" id="vpScore" ${CAP.sample&&(S.chat||[]).length?'':'disabled'}>대화에서 통증 점수 기록</button><button class="btn ghost" id="vpReset">대화 지우기</button></div></div>
+   
    <h3>사전확률 (검사 전 짐작)</h3>${HY.map(h=>`<div class="rng"><span>${h.n}</span><input type="range" min="1" max="95" data-pre="${h.id}" value="${S.pre[h.id]}"><span class="num">${S.pre[h.id]}%</span></div>`).join('')}${why(0)}`;
   case 1:{const v=rfVerdict();return`<h2>검진 · 레드 플래그 선별</h2><p class="lead">해당하는 위험 신호를 체크하세요. 진행·협의·의뢰 판단은 평가 단계의 알고리즘에서 이어서 해요.</p>
    <div class="checks">${RF.map(r=>`<label class="ck"><input type="checkbox" data-rf="${r.id}" ${S.rf[r.id]?'checked':''}><span>${r.t}<small>${r.s} · ${r.lv==='refer'?'의뢰':'협의'}</small></span></label>`).join('')}</div>
@@ -763,15 +804,12 @@ function stepHTML(i){
      <h4 style="margin:10px 0 4px">중재 확인</h4><div class="fields">${[['ivDone','근거기반 중재',['계획대로 시행','일부 조정','중단']],['hep','환자 교육·가정운동',['꾸준히 수행','일부 수행','수행 안 함']],['consent','환자 설명·동의',['설명 후 구두 동의','서면 동의서 받음','미확인']],['adv','이상반응·위험신호',['없음','있음 → 재검진·의뢰']]].map(([k,l,o])=>`<label class="f">${l}<select data-p="sign.${k}" data-nr="1"><option value="">선택</option>${o.map(x=>`<option ${S.sign?.[k]===x?'selected':''}>${x}</option>`).join('')}</select></label>`).join('')}</div>
      <h4 style="margin:10px 0 4px">다음 단계 결정</h4><label class="f"><select data-p="sign.next" data-nr="1"><option value="">선택</option>${['가정운동 중심으로 종결','현 계획 4주 연장','계획 수정 후 진행','의사 재평가 의뢰'].map(x=>`<option ${S.sign?.next===x?'selected':''}>${x}</option>`).join('')}</select></label>${ta('sign.why','판단 근거')}<div class="fields">${inp('sign.name','작성자(물리치료사) 성명')}</div>`,'')}
    <h3>사례 결과 쌓기 (임상 경험)</h3><p class="small">이 사례의 결과를 내 사례 기록에 저장해요. 이 브라우저에만 저장돼요. 지금 ${CASES.length}건이에요.</p><button class="btn ghost" id="saveCase">이 사례 결과 저장</button>
-   <h3>성찰 기록</h3>${ta('refl','이번 사례에서 배운 점, 다음에 다르게 할 점')}
-   <h3>자기 평가 루브릭</h3><div class="rub">${RUB.map(r=>`<span>${r[1]}</span><span class="seg" data-rub="${r[0]}">${[0,1,2].map(v=>`<button class="x ${(S.rub[r[0]]??-1)===v?'on':''}" data-v="${v}">${['부족','보통','잘함'][v]}</button>`).join('')}</span>`).join('')}</div>
-   <div class="verdict" style="--c:var(--navy)"><b>교수님께 제출</b><br><span id="subState">${CAP.db?'기록·성찰·자기 평가가 교수님 대시보드로 가요. 다시 제출하면 덮어써요.':'오른쪽 아래 "로그인" 버튼으로 로그인하면 제출할 수 있어요.'}</span><div style="margin-top:8px"><button class="btn" id="submit" ${CAP.db?'':'disabled'}>제출하기</button></div></div>${why(8)}`;
+  ${why(8)}`;
   case 11:{const n=(S.sess||[]).length,si=Math.min(S.soapSess??n-1,n-1),tab=S.soapTab||'init';return`<h2>SOAP 노트</h2><p class="lead">앞 단계에서 쓴 APTA 환자관리 기록이 병원에서 쓰는 SOAP 노트로 자동으로 옮겨져요. 줄마다 어느 단계에서 왔는지 보여 주고, 누르면 그 단계로 가서 고칠 수 있어요.</p>
    <div class="smap">${SOAPMAP.map(([k,ko,en,from,c])=>`<div class="sm" style="--c:${c}"><div class="smk"><b>${k}</b> ${ko}</div><div class="smf">${from.map(([st,l])=>`<button type="button" class="src" data-goto="${st}">${l}</button>`).join('')}</div></div>`).join('')}</div>
    <div class="subtabs" style="margin-top:14px">${[['init','초기 평가 SOAP'],['sess','회기별 SOAP'],['end','재평가·종결 SOAP']].map(([k,l])=>`<button type="button" class="subt${tab===k?' on':''}" data-soaptab="${k}">${l}</button>`).join('')}</div>
-   ${tab==='sess'?`<div class="chips" style="margin-bottom:8px">${(S.sess||[]).map((r,j)=>`<button type="button" class="chip${j===si?' on':''}" data-soapsess="${j}">${j+1}회기 ${esc(r.d||'')}</button>`).join('')||'<span class="small">회기 기록이 없어요.</span>'}</div>${soapView(soapSess(si),'sess')}`:tab==='end'?soapView(soapEnd(),'end'):soapView(soapInit(),'init')}${why(11)}`}
+   ${tab==='sess'?`<div class="chips" style="margin-bottom:8px">${(S.sess||[]).map((r,j)=>`<button type="button" class="chip${j===si?' on':''}" data-soapsess="${j}">${j+1}회기 ${esc(r.d||'')}</button>`).join('')||'<span class="small">회기 기록이 없어요.</span>'}</div>${soapView(soapSess(si),'sess')}`:tab==='end'?soapView(soapEnd(),'end'):soapView(soapInit(),'init')}<div class="hbtns" style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="btn" id="soapPrint">🖨 SOAP 기록지 인쇄 (초기·회기·종결)</button><button type="button" class="btn ghost" id="soapSave">📄 인쇄용 파일 저장</button><span class="small" id="soapMsg"></span></div>${why(11)}`}
   case 12:return hepTab();
-  case 9:return`<h2>교수용 평가 대시보드</h2><p class="lead">학생이 제출한 기록을 반 전체로 보고 루브릭 점수를 매겨요. 이 화면은 교수 계정으로 로그인했을 때만 보여요.</p><div id="dash"><p class="small">불러오는 중…</p></div>`;
   }
 }
 const FLOW=()=>`<div class="flow">${[['검진',[0,10,1,2]],['이상소견',[3]],['문제목록',[3]],['진단',[4]],['예후',[5]],['목표·계획',[6]],['중재',[7]],['결과',[8]]].map(([n,st],i)=>`<span class="${st.includes(S.step)?'on':''}">${n}</span>`).join('<i>→</i>')}</div>`;
@@ -780,44 +818,19 @@ function rail(){
   return`<div class="rcard"><h4>진단 가설 · 사후확률</h4>${HY.slice().sort((a,b)=>p[b.id]-p[a.id]).map(h=>`<div class="hyp${h.id===t.id?' top':''}"><span>${h.n}</span><span class="num">${p[h.id]}%</span><div class="bar"><i style="width:${p[h.id]}%"></i></div></div>`).join('')}<div class="small">사전확률에 특수검사 우도비를 곱해 계산해요.</div></div>
   <div class="rcard"><h4>임상 추론 요약</h4><div style="display:grid;gap:8px;font-size:14px"><div>안전 판정 <span class="pill" style="--c:${v.c}">${v.t}</span></div><div>작업 진단 <b>${HY.find(h=>h.id===d).n}</b></div><div>가정운동 <b>${S.ex.length}개</b></div><div>NDI ${esc(S.om0.ndi)} → ${esc(S.om1.ndi)}/50 <span class="small">(낮을수록 좋음)</span></div></div></div>
   <div class="rcard"><h4>SOAP 노트</h4><p class="small" style="margin:0 0 8px">지금까지 쓴 기록을 병원 기록 형식으로 봐요.</p><button class="btn ghost" type="button" data-goto="11" style="width:100%">SOAP 노트로 보기</button></div>
-  <div class="rcard"><h4>사례</h4><p class="small" style="margin:0">목 특수검사·CPG 앱은 아직 없어서 근거를 이 화면 안에 넣었어요.</p><button class="btn ghost" id="reset" style="margin-top:10px;width:100%">가상 사례로 다시 시작</button></div>`;
+  ${ptCard()}`;
 }
 function render(keepScroll){
-  $('#mode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.mode));
+  $('#mode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.mode));document.body.classList.toggle('quick',S.mode==='3');
   if(S.step===9&&!CAP.admin)S.step=8;if(![...ORDER,9].includes(S.step))S.step=0;
-  $('#steps').innerHTML=GROUPS.map((g,i)=>`<button class="st${g[1].includes(S.step)?' on':''}${ORDER.indexOf(g[1].at(-1))<ORDER.indexOf(S.step)&&S.step!==9?' done':''}" data-s="${g[1][0]}"><b>${i+1}</b>${g[0]}</button>`).join('')+(CAP.admin?`<button class="st${S.step===9?' on':''}" data-s="9">📋 교수 대시보드</button>`:'');
+  $('#steps').innerHTML=GROUPS.map((g,i)=>`<button class="st${g[1].includes(S.step)?' on':''}${ORDER.indexOf(g[1].at(-1))<ORDER.indexOf(S.step)&&S.step!==9?' done':''}" data-s="${g[1][0]}"><b>${i+1}</b>${g[0]}</button>`).join('');
   $('#step').innerHTML=(S.step!==9?FLOW():'')+((SUBS.find(g=>g.some(x=>x[0]===S.step))||null)?`<div class="subtabs">${SUBS.find(g=>g.some(x=>x[0]===S.step)).map(([k,n])=>`<button class="subt${S.step===k?' on':''}" data-s="${k}">${n}</button>`).join('')}</div>`:'')+stepHTML(S.step)+(S.step!==9?`<div class="nav"><button class="btn ghost" id="prev" ${ORDER.indexOf(S.step)===0?'disabled':''}>← 이전</button><button class="btn" id="next" ${ORDER.indexOf(S.step)===ORDER.length-1?'disabled':''}>다음 →</button></div>`:'');
   wire();document.querySelectorAll('input[data-p^="mmt."]').forEach(x=>{if(/· 정상 5$/.test(x.closest('label')?.firstChild?.textContent||''))x.setAttribute('list','mmtList')});if(S.step===9)loadDash();
   $('#rail').innerHTML=rail();
-  $('#reset').onclick=()=>{S=JSON.parse(JSON.stringify(SAMPLE));save();render()};
+  ($('#reset')||{}).onclick=()=>{S=JSON.parse(JSON.stringify(SAMPLE));save();render()};
   if(!keepScroll){const b=$('#steps .on');if(b)b.scrollIntoView({block:'nearest',inline:'center'})}
 }
-/* ---------- AI virtual patient ---------- */
-function vpPrompt(){const h=S.h;return`너는 물리치료 학생의 병력 청취 연습을 돕는 가상 환자야. 아래 사례의 환자로서 한국어로, 짧고 자연스러운 일상어로 답해. 묻는 것에만 답하고, 진단명이나 의학 용어를 먼저 말하지 마. 모르는 건 "잘 모르겠어요"라고 해. 학생이 0~10 통증 점수나 NDI 영역(0 문제 없음 ~ 5 가장 심함)을 물으면 숫자로 답해.
-사례: ${h.age}세 ${h.sex}, ${h.job}. ${h.side} 목. 발생: ${h.onset}. 주호소: ${h.cc}. 악화: ${h.agg}. 완화: ${h.ease}. 밤: ${h.night}. 현재 통증 평균 ${S.om0.nprs}/10, 가장 심할 때 7/10. 외상·교통사고 없음. 팔 저림·손 서투름·걸음 이상 없음. 어지럼·물체가 둘로 보임·말하기나 삼키기 어려움 없음. 오후에 가끔 뒤통수가 묵직하지만 심한 두통은 없음. 발열·체중 감소 없음. 약은 가끔 진통제. 디스크가 아닐까 걱정됨. NDI 문항(0~5)을 물으면 10개 영역 합계가 약 ${S.om0.ndi}점이 되도록 답해.`}
-async function vpAsk(){const box=$('#vpIn'),q=box.value.trim();if(!q||!CAP.sample)return;box.value='';S.chat=[...(S.chat||[]),{role:'user',content:q}].slice(-30);save();
- const log=$('#vpLog');if(log.querySelector('p'))log.innerHTML='';const me=document.createElement('div');me.className='msg me';me.textContent=q;log.append(me);const pt=document.createElement('div');pt.className='msg pt';pt.textContent='…';log.append(pt);log.scrollTop=log.scrollHeight;
- try{const {text}=await CAP.sample([{role:'user',content:vpPrompt()},{role:'assistant',content:'네, 그 환자로 답할게요.'},...S.chat],{cache:false,modelTier:'quick',onText:({text})=>{pt.textContent=text;log.scrollTop=log.scrollHeight}});pt.textContent=text;S.chat.push({role:'assistant',content:text});save();const sc=$('#vpScore');if(sc)sc.disabled=false}
- catch(e){pt.textContent=e.code==='not_granted'?'Claude 사용이 허용되지 않았어요.':e.code==='rate_limited'?'잠시 뒤 다시 물어봐 주세요.':'답을 받지 못했어요.';S.chat.pop();save()}}
-async function vpScore(){if(!CAP.sample||!(S.chat||[]).length)return;const st=$('#vpState');st.textContent='대화에서 점수를 찾는 중…';
- try{const r=await CAP.sample.json(`아래 병력 청취 대화에서 환자가 직접 말한 점수만 찾아. JSON 하나로만 답해: {"nprs": 0~10 숫자 또는 null, "ndi_items": 환자가 답한 NDI 영역 점수 배열(0~5) 또는 []}\n\n`+S.chat.map(m=>(m.role==='user'?'학생: ':'환자: ')+m.content).join('\n'),{modelTier:'quick'});
-  let msg=[];if(typeof r?.nprs==='number'){S.om0.nprs=r.nprs;msg.push('NPRS '+r.nprs)}const it=Array.isArray(r?.ndi_items)?r.ndi_items.filter(x=>typeof x==='number'):[];if(it.length>=8){S.om0.ndi=Math.round(it.reduce((a,b)=>a+b,0)/it.length*10*10)/10;msg.push('NDI '+S.om0.ndi+'/50')}else if(it.length)msg.push(`NDI ${it.length}/10영역만 답함`);
-  save();render(true);$('#vpState').textContent=msg.length?'기록함: '+msg.join(', '):'대화에서 점수를 찾지 못했어요. 점수를 물어보세요.'}
- catch(e){st.textContent='점수를 찾지 못했어요.'}}
-/* ---------- submit & dashboard ---------- */
-async function submit(){if(!CAP.db||!CAP.uid)return;const b=$('#submit'),s=$('#subState');b.disabled=true;s.textContent='제출 중…';const p=post();
- try{await CAP.db.doc('subs/'+CAP.uid).set({by:CAP.uid,at:Date.now(),mode:S.mode,dx:dxId(),rf:rfVerdict().t,post:p,om0:S.om0,om1:S.om1,ptdx:String(S.ptdx).slice(0,800),goal:S.goal,reason:String(S.reason).slice(0,800),prefNote:String(S.prefNote).slice(0,500),ex:S.ex,refl:String(S.refl).slice(0,2000),selfRub:S.rub,ans:S.ans,prof:null});s.textContent='제출했어요. 다시 제출하면 덮어써요.'}
- catch(e){s.textContent=e.code==='permission_denied'?'제출하지 못했어요. 로그아웃 뒤 다시 로그인해 보세요.':'제출하지 못했어요. 잠시 뒤 다시 해 주세요.'}b.disabled=false}
-async function loadDash(){const el=$('#dash');if(!el)return;if(!CAP.db){el.innerHTML='<p class="small">교수 계정으로 로그인하면 보여요.</p>';return}
- const t=setTimeout(()=>{if(el.textContent.includes('불러오는'))el.innerHTML='<p class="small err-t">불러오는 데 오래 걸려요. 잠시 뒤 다시 열어 주세요.</p>'},10000);
- try{const q=await CAP.db.collection('subs').get();clearTimeout(t);const rows=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.at||0)-(a.at||0));
-  if(!rows.length){el.innerHTML='<p class="small">아직 제출한 학생이 없어요. 학생이 로그인해 결과 단계에서 제출하면 여기에 보여요.</p>';return}
-  let names={};try{names=await CAP.user.profiles(rows.map(r=>r.id))}catch(e){}
-  const avg=k=>{const v=rows.map(r=>r.prof?.[k]).filter(x=>typeof x==='number');return v.length?(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1):'—'};
-  el.innerHTML=`<div class="fields three" style="margin-bottom:12px"><div class="rcard"><div class="small">제출</div><div class="res"><span class="big">${rows.length}</span></div></div><div class="rcard"><div class="small">의뢰 판정</div><span class="big" style="font-size:28px;font-weight:900">${rows.filter(r=>r.rf==='의뢰').length}</span></div><div class="rcard"><div class="small">추론 루브릭 평균</div><span style="font-size:28px;font-weight:900">${avg('reason')}</span></div></div>
-  <div class="scroll"><table class="dash"><thead><tr><th>학생</th><th>제출</th><th>작업 진단</th><th>NDI</th><th>성찰</th>${RUB.map(r=>`<th title="${esc(r[1])}">${esc(r[1].slice(0,6))}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(names[r.id]?.name||'학생')}</td><td class="small">${r.at?new Date(r.at).toLocaleDateString('ko-KR'):''}</td><td>${esc((HY.find(h=>h.id===r.dx)||{}).n||'')}</td><td class="num" style="text-align:left">${esc(r.om0?.ndi)}→${esc(r.om1?.ndi)}</td><td><details><summary class="link">보기</summary><p style="max-width:28ch">${esc(r.refl||'(없음)')}</p><p class="small">판단 이유: ${esc(r.reason||'')}</p></details></td>${RUB.map(k=>`<td><select data-score="${esc(r.id)}" data-k="${k[0]}" aria-label="${esc(k[1])}"><option value="">-</option>${[0,1,2].map(v=>`<option value="${v}" ${r.prof?.[k[0]]===v?'selected':''}>${v}</option>`).join('')}</select><div class="small">자기 ${r.selfRub?.[k[0]]??'-'}</div></td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="small">점수는 0 부족 · 1 보통 · 2 잘함. 바꾸면 바로 저장돼요.</p>`;
-  el.querySelectorAll('[data-score]').forEach(s=>s.onchange=async()=>{const r=rows.find(x=>x.id===s.dataset.score);const prof={...(r.prof||{})};if(s.value==='')delete prof[s.dataset.k];else prof[s.dataset.k]=+s.value;try{await CAP.db.doc('subs/'+r.id).update({prof});r.prof=prof;s.style.outline='2px solid var(--ok)'}catch(e){s.style.outline='2px solid var(--no)'}});
- }catch(e){clearTimeout(t);el.innerHTML='<p class="small err-t">제출 기록을 읽을 수 없어요.</p>'}}
+function submit(){}function vpAsk(){}function vpScore(){}function loadDash(){}
 function wire(){
   document.querySelectorAll('details.exsec').forEach(d=>d.ontoggle=()=>{S.open=S.open||{};S.open[d.dataset.sec]=d.open;save()});
   const oa=$('#openAll');if(oa)oa.onclick=()=>document.querySelectorAll('details.exsec').forEach(d=>d.open=true);const ca=$('#closeAll');if(ca)ca.onclick=()=>document.querySelectorAll('details.exsec').forEach(d=>d.open=false);
@@ -829,12 +842,12 @@ function wire(){
 async function initCaps(){
   if(!window.claude?.use)return;
   try{const [sm,db,us]=await Promise.all([claude.use('sample'),claude.use('db'),claude.use('user')]);CAP.sample=sm;CAP.db=db;CAP.user=us;
-   if(us){try{CAP.uid=await us.id()}catch(e){}try{CAP.admin=!!(await us.canEdit())}catch(e){}}
+   if(us){try{CAP.uid=await us.id()}catch(e){}}
    if(!CAP.uid)CAP.db=null;render(true)}catch(e){}
 }
 function setPath(path,val){const ks=path.split('.');let o=S;ks.slice(0,-1).forEach(k=>{o[k]=o[k]||{};o=o[k]});o[ks.at(-1)]=val}
 document.addEventListener('input',e=>{const t=e.target;
-  if(t.dataset.p){if(/^(h\.name|hep\.id)$/.test(t.dataset.p)&&/[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(t.value)){t.value=t.value.replace(/[ㄱ-ㅎㅏ-ㅣ가-힣]/g,'');pidWarn(t)}setPath(t.dataset.p,t.value);save();if((t.tagName==='SELECT'&&!t.dataset.nr)||t.type==='number'){render(true)}else if(t.dataset.nr){const tr=t.closest('tr');if(tr)tr.classList.toggle('abn',t.value==='a');$('#rail').innerHTML=rail();$('#reset').onclick=()=>{S=JSON.parse(JSON.stringify(SAMPLE));save();render()}}else{$('#rail').innerHTML=rail();$('#reset').onclick=()=>{S=JSON.parse(JSON.stringify(SAMPLE));save();render()}}}
+  if(t.dataset.p){if(/^(h\.name|hep\.id)$/.test(t.dataset.p)&&/[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(t.value)){t.value=t.value.replace(/[ㄱ-ㅎㅏ-ㅣ가-힣]/g,'');pidWarn(t)}setPath(t.dataset.p,t.value);save();if((t.tagName==='SELECT'&&!t.dataset.nr)||t.type==='number'){render(true)}else if(t.dataset.nr){const tr=t.closest('tr');if(tr)tr.classList.toggle('abn',t.value==='a');$('#rail').innerHTML=rail();($('#reset')||{}).onclick=()=>{S=JSON.parse(JSON.stringify(SAMPLE));save();render()}}else{$('#rail').innerHTML=rail();($('#reset')||{}).onclick=()=>{S=JSON.parse(JSON.stringify(SAMPLE));save();render()}}}
   if(t.dataset.pre){S.pre[t.dataset.pre]=+t.value;t.nextElementSibling.textContent=t.value+'%';save();$('#rail').innerHTML=rail()}
 });
 document.addEventListener('change',e=>{const t=e.target;

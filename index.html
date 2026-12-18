@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>물리치료 환자관리 기록 포털</title>
-<meta name="claude:search" content="물리치료 교육용 환자관리 기록 웹앱 10개(어깨, 팔꿈치, 손목, 목, 등, 허리, 엉치엉덩, 엉덩관절, 무릎, 발목)를 한곳에서 고르는 포털. APTA 환자관리 모델, 특수검사 우도비, CPG, 설문·MCID, 가정운동 인쇄.">
+<meta name="claude:search" content="물리치료사용 환자관리 기록 웹앱 10개(어깨, 팔꿈치, 손목, 목, 등, 허리, 엉치엉덩, 엉덩관절, 무릎, 발목)를 한곳에서 고르는 포털. APTA 환자관리 모델, 특수검사 우도비, CPG, 설문·MCID, 가정운동 인쇄.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f6f8fd,#0d1430);--card:light-dark(#fff,#151f45);--ink:light-dark(#1b2440,#e8edff);--mute:light-dark(#5b6685,#a9b4d6);--line:light-dark(#d9e0f2,#2a3768);--navy:light-dark(#27417f,#9db7ff);--blue:light-dark(#3f6fe0,#7ea3ff);--up:light-dark(#2f7d6d,#6fd3bd);--sp:light-dark(#3f6fe0,#8fb0ff);--lo:light-dark(#b4561c,#ffad75);--body:light-dark(#e6ebf7,#1f2a57)}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;line-height:1.55}
@@ -31,8 +31,8 @@ main{padding:24px 20px 40px}.top{display:grid;grid-template-columns:300px 1fr;ga
 .note{font-size:13px;color:var(--mute);margin-top:14px}
 .empty{color:var(--mute);font-size:14px;display:none}
 </style></head><body>
-<header><div class="wrap"><h1>물리치료 환자관리 기록 포털</h1><p>부위를 고르면 APTA 환자관리 모델로 검진부터 결과까지 기록하는 앱이 열려요. 앱마다 가상 사례가 채워져 있어요.</p>
-<div class="steps"><span>검진</span><span>평가</span><span>진단</span><span>예후·치료계획</span><span>중재</span><span>결과</span><span>SOAP 노트</span><span>가정운동 인쇄</span></div></div></header>
+<header><div class="wrap"><h1>물리치료 환자관리 기록 포털</h1><p>병원 물리치료사를 위한 부위별 환자관리 기록 앱이에요. 검진부터 결과·SOAP·가정운동까지 진료 흐름대로 기록해요. 환자 이름 대신 고유번호만 써요.</p>
+<div class="steps"><span>검진</span><span>평가</span><span>진단</span><span>예후·치료계획</span><span>중재</span><span>결과</span><span>SOAP 노트·인쇄</span><span>가정운동 인쇄</span></div></div></header>
 <main><div class="wrap">
 <div class="top">
 <aside class="bodymap" aria-label="몸 그림에서 부위 고르기"><h2>몸에서 고르기</h2><p>점을 누르면 그 부위 카드로 가요.</p><svg id="body" viewBox="-34 0 268 400" role="group"></svg></aside>
@@ -41,29 +41,29 @@ main{padding:24px 20px 40px}.top{display:grid;grid-template-columns:300px 1fr;ga
 <div id="list"></div><p class="empty" id="empty">찾는 부위가 없어요. 다른 말로 찾아보세요.</p>
 </section></div>
 <section class="common"><h2>10개 앱 공통 기능</h2><div class="feat">
-<div><b>1학년·3학년 모드</b>1학년은 해설을 먼저 보고, 3학년은 먼저 쓰고 모범 답안과 비교해요.</div>
-<div><b>레드 플래그 알고리즘</b>응급·의뢰·협의·근골격계 패턴 순서로 물리치료 시작 여부를 판단해요.</div>
-<div><b>특수검사 사후확률</b>사전확률에 검사 우도비를 곱해 가설별 확률이 바로 바뀌어요.</div>
-<div><b>설문·MCID 판정</b>설문 문항을 고르면 점수가 자동 계산되고, MCID·MDC로 의미 있는 호전인지 판정해요.</div>
-<div><b>CPG·근거 검색</b>진단에 맞는 임상진료지침 권고와 근거 등급, PubMed 검색어를 함께 보여 줘요.</div>
-<div><b>가정운동 인쇄</b>그림·방법·횟수·음성 안내를 확인하고, A4 환자용 안내지와 1주 기록표로 인쇄해요.</div>
-<div><b>AI 가상 환자</b>Claude가 사례 환자 역할을 해서 병력 청취를 연습해요.</div>
-<div><b>교수 대시보드</b>학생이 제출한 기록·성찰을 루브릭으로 평가해요. 교수(편집 권한)에게만 보여요.</div>
-</div><p class="note">학생은 각 앱 오른쪽 아래 "로그인" 버튼으로 이메일 가입·로그인한 뒤 결과 단계에서 기록을 제출해요. 교수 대시보드는 교수 계정에만 보여요. 모든 앱은 환자 이름 대신 환자 고유번호만 써요. 작성 중인 기록은 각 앱을 연 브라우저에 저장되고, 제출한 기록만 서버(Supabase)에 저장돼요. AI 가상 환자는 Claude 버전에서만 작동해요. 문항은 교육용 번역이라 연구에는 공식 한국어판을 쓰세요.</p></section>
+<div><b>환자 목록</b>환자 고유번호별로 기록을 저장하고 불러와요. 환자 이름은 쓰지 않아요.</div>
+<div><b>전체 기록 · 빠른 기록</b>빠른 기록은 설명과 추론 근거를 숨겨 입력 칸만 보여 줘요.</div>
+<div><b>레드 플래그 알고리즘</b>응급·의뢰·협의·근골격계 패턴 순서로 물리치료 진행 여부를 판정해요.</div>
+<div><b>특수검사 사후확률</b>사전확률에 검사 우도비를 곱해 진단 가설별 확률을 보여 줘요.</div>
+<div><b>설문·MCID 판정</b>설문 점수를 자동 계산하고 MCID·MDC로 의미 있는 호전인지 판정해요.</div>
+<div><b>CPG 권고</b>진단에 맞는 임상진료지침 권고와 근거 등급을 보여 줘요.</div>
+<div><b>회기별 SOAP 인쇄</b>초기 평가·회기·재평가 SOAP을 한 번에 기록지로 인쇄해요.</div>
+<div><b>가정운동 인쇄</b>그림·방법·횟수가 담긴 A4 환자용 안내지와 1주 기록표를 인쇄해요.</div>
+</div><p class="note">환자 기록은 앱을 연 기기의 브라우저에 저장돼요. 로그인하면 오른쪽 "환자 목록"의 "내 계정에 저장"으로 계정에 보관하고 다른 기기에서 불러올 수 있어요. 계정에 저장한 기록은 치료사 본인만 볼 수 있어요. "백업 저장" 파일에는 환자 자료가 들어 있으니 기관 규정에 맞게 보관하세요. 앱의 판정과 자동 초안은 참고용이며 최종 판단은 치료사가 해요.</p></section>
 </div></main>
 <script>
 const G={up:['상지','var(--up)'],sp:['척추·골반','var(--sp)'],lo:['하지','var(--lo)']};
 const A=[
-{k:'shoulder',g:'up',n:'어깨',u:'/shoulder/',hy:['회전근띠 건병증·어깨밑 통증','회전근띠 전층 파열','유착성 관절낭염','앞쪽 불안정성'],om:'SPADI · QuickDASH · ASES · PSFS',case:'48세 사무직',x:68,y:68,side:-1},
-{k:'elbow',g:'up',n:'팔꿈치',u:'/elbow/',hy:['가쪽 팔꿈치 힘줄병증 (테니스 엘보)','안쪽 팔꿈치 힘줄병증','팔꿈치굴 증후군','목 관련 연관통'],om:'PRTEE · QuickDASH · 통증 없는 악력',case:'47세 반찬가게 운영',x:44,y:140,side:-1},
-{k:'wrist',g:'up',n:'손목',u:'/wrist/',hy:['손목굴 증후군','드퀘르뱅 힘줄윤활막염','세모섬유연골 손상','목 방사통'],om:'PRWE · BCTQ · QuickDASH · 악력',case:'52세 미용사',x:32,y:204,side:-1},
-{k:'neck',g:'sp',n:'목',u:'/neck/',hy:['목 통증 + 가동성 결손','목 통증 + 운동조절 장애 (채찍손상)','목 통증 + 두통 (경추성 두통)','목 통증 + 방사통'],om:'NDI · PSFS',case:'42세 회사원',x:100,y:52,side:1},
-{k:'thx',g:'sp',n:'등',u:'/thx/',hy:['기계적 등 통증','갈비뼈·가슴벽 통증','목 연관 등 통증','골다공증성 압박골절'],om:'ODI · PSFS',case:'41세 프로그래머',x:100,y:110,side:1},
-{k:'lbp',g:'sp',n:'허리',u:'/lbp/',hy:['허리 통증 + 가동성 결손','허리 통증 + 운동조절 장애','허리 통증 + 방사통','요추관 협착증'],om:'ODI · PSFS',case:'38세 물류센터 직원',x:100,y:158,side:1},
-{k:'sij',g:'sp',n:'엉치엉덩',u:'/sij/',hy:['엉치엉덩관절 통증','임신·출산 관련 골반띠 통증','엉덩관절 관련 통증','허리 관련 연관통'],om:'ODI · PSFS',case:'32세 출산 5개월',x:114,y:192,side:1},
-{k:'hip',g:'lo',n:'엉덩관절',u:'/hip/',hy:['엉덩관절 골관절염','충돌증후군·관절순 손상','큰돌기 통증 증후군','허리 연관통'],om:'LEFS · HOOS · PSFS',case:'63세 식당 운영',x:84,y:226,side:1},
-{k:'knee',g:'lo',n:'무릎',u:'/knee/',hy:['무릎 골관절염','무릎넙다리 통증','앞십자인대 손상','반달연골 손상'],om:'LEFS · KOOS · PSFS',case:'58세 교사',x:82,y:290,side:-1},
-{k:'ankle',g:'lo',n:'발목',u:'/ankle/',hy:['가쪽 발목 인대 염좌','만성 발목 불안정성','아킬레스힘줄병증','발바닥근막염·발꿈치 통증'],om:'FAAM · CAIT · LEFS · PSFS',case:'23세 대학생 (농구)',x:84,y:364,side:-1}];
+{k:'shoulder',g:'up',n:'어깨',u:'/shoulder/',hy:['회전근띠 건병증·어깨밑 통증','회전근띠 전층 파열','유착성 관절낭염','앞쪽 불안정성'],om:'SPADI · QuickDASH · ASES · PSFS',x:68,y:68,side:-1},
+{k:'elbow',g:'up',n:'팔꿈치',u:'/elbow/',hy:['가쪽 팔꿈치 힘줄병증 (테니스 엘보)','안쪽 팔꿈치 힘줄병증','팔꿈치굴 증후군','목 관련 연관통'],om:'PRTEE · QuickDASH · 통증 없는 악력',x:44,y:140,side:-1},
+{k:'wrist',g:'up',n:'손목',u:'/wrist/',hy:['손목굴 증후군','드퀘르뱅 힘줄윤활막염','세모섬유연골 손상','목 방사통'],om:'PRWE · BCTQ · QuickDASH · 악력',x:32,y:204,side:-1},
+{k:'neck',g:'sp',n:'목',u:'/neck/',hy:['목 통증 + 가동성 결손','목 통증 + 운동조절 장애 (채찍손상)','목 통증 + 두통 (경추성 두통)','목 통증 + 방사통'],om:'NDI · PSFS',x:100,y:52,side:1},
+{k:'thx',g:'sp',n:'등',u:'/thx/',hy:['기계적 등 통증','갈비뼈·가슴벽 통증','목 연관 등 통증','골다공증성 압박골절'],om:'ODI · PSFS',x:100,y:110,side:1},
+{k:'lbp',g:'sp',n:'허리',u:'/lbp/',hy:['허리 통증 + 가동성 결손','허리 통증 + 운동조절 장애','허리 통증 + 방사통','요추관 협착증'],om:'ODI · PSFS',x:100,y:158,side:1},
+{k:'sij',g:'sp',n:'엉치엉덩',u:'/sij/',hy:['엉치엉덩관절 통증','임신·출산 관련 골반띠 통증','엉덩관절 관련 통증','허리 관련 연관통'],om:'ODI · PSFS',x:114,y:192,side:1},
+{k:'hip',g:'lo',n:'엉덩관절',u:'/hip/',hy:['엉덩관절 골관절염','충돌증후군·관절순 손상','큰돌기 통증 증후군','허리 연관통'],om:'LEFS · HOOS · PSFS',x:84,y:226,side:1},
+{k:'knee',g:'lo',n:'무릎',u:'/knee/',hy:['무릎 골관절염','무릎넙다리 통증','앞십자인대 손상','반달연골 손상'],om:'LEFS · KOOS · PSFS',x:82,y:290,side:-1},
+{k:'ankle',g:'lo',n:'발목',u:'/ankle/',hy:['가쪽 발목 인대 염좌','만성 발목 불안정성','아킬레스힘줄병증','발바닥근막염·발꿈치 통증'],om:'FAAM · CAIT · LEFS · PSFS',x:84,y:364,side:-1}];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let grp='all';
 function cardHTML(a){return`<article class="card" id="c-${a.k}" style="--c:${G[a.g][1]}"><h4>${a.n}</h4><ul class="hy">${a.hy.map(h=>`<li>${esc(h)}</li>`).join('')}</ul><div class="om"><b>설문</b> ${esc(a.om)}</div>${a.case?`<div class="case">가상 사례 · ${esc(a.case)}</div>`:''}<a href="${a.u}" >${a.n} 환자관리 기록 열기 →</a></article>`}
