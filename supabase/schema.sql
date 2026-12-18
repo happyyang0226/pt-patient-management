@@ -33,3 +33,23 @@ create index subs_user_idx on public.subs(user_id);
 
 -- 교수 계정 등록 (가입한 이메일로 바꿔 실행)
 -- insert into public.admins(email) values ('교수님@이메일');
+
+-- 임상 실증 사용성 설문 (SUS)
+create table public.sus(
+  id bigint generated always as identity primary key,
+  app text not null check (app in ('shoulder','elbow','wrist','neck','thx','lbp','sij','hip','knee','ankle')),
+  created_at timestamptz not null default now(),
+  code text check (char_length(code) <= 40),
+  years numeric check (years >= 0 and years <= 60),
+  setting text check (char_length(setting) <= 40),
+  n_pts int check (n_pts >= 0 and n_pts <= 10000),
+  items int[] not null check (array_length(items,1) = 10),
+  score numeric not null check (score >= 0 and score <= 100),
+  useful int check (useful between 1 and 5),
+  good text check (char_length(good) <= 2000),
+  improve text check (char_length(improve) <= 2000)
+);
+alter table public.sus enable row level security;
+create policy "sus insert anyone" on public.sus for insert to anon, authenticated with check (true);
+create policy "sus read admin" on public.sus for select to authenticated using ((select public.is_admin()));
+revoke update, delete on public.sus from anon, authenticated;
